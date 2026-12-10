@@ -136,6 +136,25 @@ Requires JDK 17+, Android SDK API 34, and NDK installed:
 - **Release APK**: `app/build/outputs/apk/release/Lazy_RTSP_Player_1.4.0.apk` (Size: ~5.1 MB, Signed)
 - **Debug APK**: `app/build/outputs/apk/debug/Lazy_RTSP_Player_1.4.0_debug.apk` (Size: ~9.2 MB, Signed)
 
+### 32-bit Build (64-bit Kernel / 32-bit Android)
+
+Devices running a 64-bit kernel with 32-bit Android may pick the `arm64-v8a` native libraries from the universal APK, which a 32-bit process cannot load. For those devices, install the 32-bit-only APK instead:
+
+```bash
+# Make the script executable (only needed once)
+chmod +x build-32bit.sh
+
+# Docker (default, recommended)
+./build-32bit.sh
+
+# Or build locally with Gradle
+./build-32bit.sh --local
+```
+
+This is equivalent to `./gradlew assembleRelease -Pabi32=true`. The script verifies the APK contains only 32-bit native libraries (`armeabi-v7a` + `x86`) and no `arm64-v8a` / `x86_64` libraries.
+
+- **32-bit Release APK**: `app/build/outputs/apk/release/Lazy_RTSP_Player_1.5.0_32bit.apk`
+
 ### Deploy to Test Device
 
 ```bash

@@ -136,6 +136,25 @@ docker run --rm \
 - **Release APK**：`app/build/outputs/apk/release/Lazy_RTSP_Player_1.4.0.apk`（大小約 5.1 MB，已簽署）
 - **Debug APK**：`app/build/outputs/apk/debug/Lazy_RTSP_Player_1.4.0_debug.apk`（大小約 9.2 MB，已簽署）
 
+### 32-bit 建置（64-bit Kernel / 32-bit Android）
+
+在 64-bit kernel 搭配 32-bit Android 的裝置上，安裝器可能會從通用版 APK 挑到 `arm64-v8a` 的原生函式庫，而 32-bit 進程無法載入 64-bit 函式庫。這些裝置請改裝 32-bit 專用版 APK：
+
+```bash
+# 先讓腳本可執行（只需一次）
+chmod +x build-32bit.sh
+
+# Docker（預設，建議）
+./build-32bit.sh
+
+# 或使用本機 Gradle 編譯
+./build-32bit.sh --local
+```
+
+等同於執行 `./gradlew assembleRelease -Pabi32=true`。腳本會驗證 APK 內只有 32-bit 原生函式庫（`armeabi-v7a` + `x86`），且不含 `arm64-v8a` / `x86_64` 函式庫。
+
+- **32-bit Release APK**：`app/build/outputs/apk/release/Lazy_RTSP_Player_1.5.0_32bit.apk`
+
 ### 安裝與部署至測試裝置
 
 ```bash

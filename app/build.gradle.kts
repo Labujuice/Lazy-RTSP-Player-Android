@@ -17,6 +17,11 @@ val currentVersion = if (verChangeLogFile.exists()) {
 }
 
 // SemVer (X.Y.Z) to versionCode: X * 10000 + Y * 100 + Z
+
+// 32-bit-only build switch, e.g. ./gradlew assembleRelease -Pabi32=true
+// (see build-32bit.sh). When true, only 32-bit ABIs are built and the APK
+// filename gains a _32bit suffix. Default (absent/false) is the universal build.
+val abi32Only = project.hasProperty("abi32") && project.property("abi32").toString() == "true"
 val versionParts = currentVersion.split(".")
 val computedVersionCode = if (versionParts.size == 3) {
     versionParts[0].toInt() * 10000 + versionParts[1].toInt() * 100 + versionParts[2].toInt()
@@ -55,7 +60,15 @@ android {
         }
 
         ndk {
-            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
+            // -Pabi32=true builds a 32-bit-only APK (armeabi-v7a + x86) for
+            // devices running a 64-bit kernel with 32-bit Android, where the
+            // installer may otherwise pick arm64-v8a libraries that a 32-bit
+            // process cannot load.
+            if (abi32Only) {
+                abiFilters.addAll(listOf("armeabi-v7a", "x86"))
+            } else {
+                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
+            }
         }
 
         applicationVariants.all {
@@ -63,9 +76,11 @@ android {
             outputs.all {
                 val output = this as BaseVariantOutputImpl
                 output.outputFileName = if (variantName == "release") {
-                    "Lazy_RTSP_Player_${currentVersion}.apk"
+                    if (abi32Only) "Lazy_RTSP_Player_${currentVersion}_32bit.apk"
+                    else "Lazy_RTSP_Player_${currentVersion}.apk"
                 } else {
-                    "Lazy_RTSP_Player_${currentVersion}_${variantName}.apk"
+                    if (abi32Only) "Lazy_RTSP_Player_${currentVersion}_${variantName}_32bit.apk"
+                    else "Lazy_RTSP_Player_${currentVersion}_${variantName}.apk"
                 }
             }
         }

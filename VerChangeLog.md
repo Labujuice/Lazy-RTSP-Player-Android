@@ -1,5 +1,10 @@
-# Current Version: 1.4.0
+# Current Version: 1.5.0
 
+## [1.5.0] - 2026-12-10
+### Added
+- **32-bit-only build support**: new `build-32bit.sh` and `-Pabi32=true` Gradle switch produce a 32-bit-only APK (`armeabi-v7a` + `x86`, no `arm64-v8a`/`x86_64` libraries) for devices running a 64-bit kernel with 32-bit Android, where the installer may otherwise pick 64-bit libraries that a 32-bit process cannot load.
+
+---
 ## [1.4.0] - 2026-10-18
 ### Added
 - **OSD 遙測開關按鈕**：在頂部控制列新增專屬 `OSD` 按鈕，支援點擊即時切換 OSD 遙測 HUD，並以顏色高亮（藍色/暗灰）指示啟用狀態。
